@@ -1,31 +1,173 @@
 {
   "case_id": "review-attribution-synthetic-001",
-  "title": "差评归因",
-  "context": "合成输入，仅用于建仓与契约测试；正式任务须替换为真实授权数据并标注来源版本。",
+  "title": "差评归因：栖木家居保鲜盒套装",
+  "context": "合成输入，仅用于建仓、门禁与契约测试；正式任务须替换为商家授权的真实评论导出并标注来源版本。",
   "facts": {
     "synthetic": true,
-    "scenario": "合成样例：差评归因；仅用于建仓与契约测试，不代表真实业务记录",
-    "product": {
-      "sku": "SYN-SKU-001",
-      "title": "合成商品"
+    "scenario": "合成样例：某家居店铺保鲜盒套装近一个月差评，用于验证关键词+极性+品类词典的硬事实与模型归因门禁",
+    "store": {
+      "name": "栖木家居旗舰店",
+      "sku": "QM-BL08",
+      "category": "家居日用",
+      "title": "玻璃保鲜盒三件套（800ml/1200ml/1800ml）"
     },
-    "price_records": [
-      {
-        "channel": "合成渠道",
-        "price": 99.0,
-        "currency": "CNY"
-      }
-    ],
+    "window": {
+      "from": "2026-11-01",
+      "to": "2026-11-30"
+    },
+    "negative_threshold": 3,
     "reviews": [
       {
+        "review_id": "R-001",
+        "rating": 1,
+        "date": "2026-11-02",
+        "channel": "天猫",
+        "variant": "三件套",
+        "logistics_days": 9,
+        "refunded": false,
+        "text": "快递太慢了，下单到收货用了 9 天，中间物流一直不动。"
+      },
+      {
+        "review_id": "R-002",
         "rating": 2,
-        "text": "合成评论"
+        "date": "2026-11-04",
+        "channel": "天猫",
+        "variant": "三件套",
+        "logistics_days": 4,
+        "refunded": true,
+        "text": "包装盒压扁了，里面的盖子有裂纹，密封就漏了。"
+      },
+      {
+        "review_id": "R-003",
+        "rating": 1,
+        "date": "2026-11-05",
+        "channel": "京东",
+        "variant": "三件套",
+        "logistics_days": 3,
+        "refunded": false,
+        "text": "第二次买了，这次盖子盖不严，装汤会漏，密封性明显不行。"
+      },
+      {
+        "review_id": "R-004",
+        "rating": 2,
+        "date": "2026-11-07",
+        "channel": "天猫",
+        "variant": "三件套",
+        "logistics_days": 6,
+        "refunded": false,
+        "text": "物流慢，说好三天到，实际六天才到。"
+      },
+      {
+        "review_id": "R-005",
+        "rating": 3,
+        "date": "2026-11-09",
+        "channel": "天猫",
+        "variant": "三件套",
+        "logistics_days": 5,
+        "refunded": false,
+        "text": "东西还行，就是客服回复太慢，问了两次都没解决。"
+      },
+      {
+        "review_id": "R-006",
+        "rating": 1,
+        "date": "2026-11-11",
+        "channel": "抖音",
+        "variant": "三件套",
+        "logistics_days": 4,
+        "refunded": true,
+        "text": "收到的盒子破损，玻璃边角碎了，没法用。"
+      },
+      {
+        "review_id": "R-007",
+        "rating": 2,
+        "date": "2026-11-13",
+        "channel": "京东",
+        "variant": "三件套",
+        "logistics_days": 3,
+        "refunded": false,
+        "text": "尺寸比描述小一圈，装不下饭盒，规格写得不清楚。"
+      },
+      {
+        "review_id": "R-008",
+        "rating": 3,
+        "date": "2026-11-15",
+        "channel": "天猫",
+        "variant": "三件套",
+        "logistics_days": 7,
+        "refunded": false,
+        "text": "物流慢，等了七天，包装也压坏了。"
+      },
+      {
+        "review_id": "R-009",
+        "rating": 5,
+        "date": "2026-11-16",
+        "channel": "天猫",
+        "variant": "三件套",
+        "logistics_days": 2,
+        "refunded": false,
+        "text": "很好用，密封不错，推荐。"
+      },
+      {
+        "review_id": "R-010",
+        "rating": 4,
+        "date": "2026-11-18",
+        "channel": "京东",
+        "variant": "三件套",
+        "logistics_days": 3,
+        "refunded": false,
+        "text": "还行，物流很快。"
+      },
+      {
+        "review_id": "R-011",
+        "rating": 1,
+        "date": "2026-11-20",
+        "channel": "抖音",
+        "variant": "三件套",
+        "logistics_days": 3,
+        "refunded": true,
+        "text": "没有破损，但是客服态度很差，退款拖了三天。"
+      },
+      {
+        "review_id": "R-012",
+        "rating": 5,
+        "date": "2026-11-22",
+        "channel": "天猫",
+        "variant": "三件套",
+        "logistics_days": 2,
+        "refunded": false,
+        "text": "用了一周很满意，密封和容量都够用。"
+      },
+      {
+        "review_id": "R-013",
+        "rating": 2,
+        "date": "2026-11-24",
+        "channel": "天猫",
+        "variant": "三件套",
+        "logistics_days": 5,
+        "refunded": false,
+        "text": "   "
+      },
+      {
+        "review_id": "R-014",
+        "rating": 1,
+        "date": "2026-11-25",
+        "channel": "京东",
+        "variant": "三件套",
+        "logistics_days": 4,
+        "refunded": false,
+        "text": "差"
+      },
+      {
+        "review_id": "R-015",
+        "rating": 3,
+        "date": "2026-11-26",
+        "channel": "天猫",
+        "variant": "三件套",
+        "logistics_days": 6,
+        "refunded": false,
+        "text": "物流慢，说好三天到，实际六天才到。"
       }
-    ],
-    "order": {
-      "order_id": "SYN-ORDER-001",
-      "status": "已签收"
-    }
+    ]
   },
   "sources": [
     {
@@ -35,6 +177,6 @@
     }
   ],
   "user_preferences": [
-    "待阶段 B 由用户输入补充"
+    "商家侧口径：优先处理系统性问题，偶发问题按周复盘"
   ]
 }
