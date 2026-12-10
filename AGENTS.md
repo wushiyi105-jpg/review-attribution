@@ -1,6 +1,6 @@
 # AGENTS.md
 
-本仓属于 `next40-20261210`，任务 ID `next40-14-chaping-20261210`。
+本仓属于 `next40-20261210`，任务 ID `next40-14-review-attribution-20261210`。
 
 ## 必读
 
@@ -10,8 +10,8 @@
 
 ## 工程入口
 
-- CLI：`python -m chaping intake --input examples/chaping-case.json`
-- Web：`uvicorn chaping.iface.web:app`
+- CLI：`python -m review_attribution intake --input examples/review-attribution-case.json`
+- Web：`uvicorn review_attribution.iface.web:app`
 - 测试：`pytest -q`
 - 静态检查：`ruff check .`
 

@@ -24,22 +24,22 @@ B 端商家侧，非 C 端看评价。本仓从「电商/零售」场景的独�
 python -m venv .venv
 . .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
-python -m chaping intake --input examples/chaping-case.json --out draft.json
-uvicorn chaping.iface.web:app --reload
+python -m review_attribution intake --input examples/review-attribution-case.json --out draft.json
+uvicorn review_attribution.iface.web:app --reload
 ```
 
 - CLI 独立读取 JSON 输入，写出 `model_pending` 草稿，并对缺失字段返回退出码 2。
 - Web 提供 `GET /`、`POST /intake` 与 `GET /healthz`，返回同一领域草稿结构。
-- `python -m chaping doctor` 检查包版本和样例可读性。
+- `python -m review_attribution doctor` 检查包版本和样例可读性。
 
 ## 输入样例
 
-`examples/chaping-case.json` 为合成契约样例，结构包含 `case_id`、`title`、`context`、`facts`、`sources`。请勿把它当作真实业务记录。
+`examples/review-attribution-case.json` 为合成契约样例，结构包含 `case_id`、`title`、`context`、`facts`、`sources`。请勿把它当作真实业务记录。
 
 ## 目录
 
 ```text
-chaping/
+review_attribution/
   domain/       输入校验与草稿壳
   iface/        Typer CLI / FastAPI Web
   templates/    Web 首页

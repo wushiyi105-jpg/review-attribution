@@ -20,8 +20,8 @@ The model performs semantic judgement, evidence selection, attribution, routing,
 python -m venv .venv
 . .venv/bin/activate
 pip install -e ".[dev]"
-python -m chaping intake --input examples/chaping-case.json --out draft.json
-uvicorn chaping.iface.web:app --reload
+python -m review_attribution intake --input examples/review-attribution-case.json --out draft.json
+uvicorn review_attribution.iface.web:app --reload
 ```
 
 ## Author

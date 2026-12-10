@@ -1,4 +1,4 @@
-"""Stage-A contract tests for chaping."""
+"""Stage-A contract tests for review_attribution."""
 from __future__ import annotations
 
 import json
@@ -8,12 +8,12 @@ from typing import Any
 from fastapi.testclient import TestClient
 from typer.testing import CliRunner
 
-from chaping.domain.engine import CaseValidationError, build_draft, canonical_digest
-from chaping.iface.cli import app
-from chaping.iface.web import app as web_app
+from review_attribution.domain.engine import CaseValidationError, build_draft, canonical_digest
+from review_attribution.iface.cli import app
+from review_attribution.iface.web import app as web_app
 
 ROOT = Path(__file__).resolve().parents[1]
-SAMPLE_PATH = ROOT / "examples" / "chaping-case.json"
+SAMPLE_PATH = ROOT / "examples" / "review-attribution-case.json"
 runner = CliRunner()
 client = TestClient(web_app)
 
@@ -24,7 +24,7 @@ def sample() -> dict[str, Any]:
 
 def test_sample_is_synthetic_and_complete() -> None:
     case = sample()
-    assert case["case_id"] == "chaping-synthetic-001"
+    assert case["case_id"] == "review-attribution-synthetic-001"
     assert case["facts"]["synthetic"] is True
     assert case["sources"]
 

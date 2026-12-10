@@ -1,4 +1,4 @@
-"""FastAPI entry point for chaping."""
+"""FastAPI entry point for review_attribution."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -8,8 +8,8 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
-from chaping import __version__
-from chaping.domain.engine import CaseValidationError, build_draft
+from review_attribution import __version__
+from review_attribution.domain.engine import CaseValidationError, build_draft
 
 app = FastAPI(title="差评归因", version=__version__)
 templates = Jinja2Templates(directory=str(Path(__file__).resolve().parents[1] / "templates"))

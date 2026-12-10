@@ -3,7 +3,7 @@ requires = ["hatchling>=1.25"]
 build-backend = "hatchling.build"
 
 [project]
-name = "chaping"
+name = "review_attribution"
 version = "0.1.0"
 description = "差评归因：B 端商家侧，非 C 端看评价"
 readme = "README.md"
@@ -26,10 +26,10 @@ dev = [
 ]
 
 [project.scripts]
-chaping = "chaping.iface.cli:app"
+review_attribution = "review_attribution.iface.cli:app"
 
 [tool.hatch.build.targets.wheel]
-packages = ["chaping"]
+packages = ["review_attribution"]
 
 [tool.ruff]
 line-length = 100
@@ -39,4 +39,4 @@ target-version = "py310"
 select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["chaping"]
+known-first-party = ["review_attribution"]

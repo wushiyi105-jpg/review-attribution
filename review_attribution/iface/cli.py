@@ -1,4 +1,4 @@
-"""Typer command line for chaping."""
+"""Typer command line for review_attribution."""
 from __future__ import annotations
 
 import json
@@ -8,8 +8,8 @@ from typing import Annotated
 import typer
 from rich.console import Console
 
-from chaping import __version__
-from chaping.domain.engine import CaseValidationError, build_draft, load_case
+from review_attribution import __version__
+from review_attribution.domain.engine import CaseValidationError, build_draft, load_case
 
 app = typer.Typer(help="差评归因：B 端商家侧，非 C 端看评价")
 console = Console()
@@ -36,8 +36,8 @@ def intake(
 @app.command()
 def doctor() -> None:
     """Report package and sample availability."""
-    sample = Path(__file__).resolve().parents[2] / "examples" / "chaping-case.json"
-    console.print(f"package=chaping version={__version__}")
+    sample = Path(__file__).resolve().parents[2] / "examples" / "review-attribution-case.json"
+    console.print(f"package=review_attribution version={__version__}")
     console.print(f"sample={'ok' if sample.exists() else 'missing'} path={sample}")
     if not sample.exists():
         raise typer.Exit(1)
