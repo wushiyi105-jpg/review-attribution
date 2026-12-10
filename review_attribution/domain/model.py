@@ -201,6 +201,11 @@ def parse_output(text: str) -> dict[str, Any]:
         raise ModelOutputError(f"模型输出缺少键：{sorted(missing)}")
     if extra:
         raise ModelOutputError(f"模型输出包含未知键：{sorted(extra)}")
+    if not isinstance(data["summary"], str):
+        raise ModelOutputError("summary 必须是字符串")
+    for key in ("attributions", "quotes", "actions"):
+        if not isinstance(data[key], list):
+            raise ModelOutputError(f"{key} 必须是数组")
     return data
 
 
