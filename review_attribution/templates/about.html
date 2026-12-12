@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <div class="eyebrow">可靠性</div>
+    <h1>失败就明确失败，旧结果不被损坏</h1>
+    <p>没有模型、超时、非法 JSON、门禁未过、规划越界都单独报错，不会生成“成功”的原因树。</p>
+  </div>
+  <div class="pill">SQLite 原子 upsert</div>
+</section>
+
+<section class="grid two">
+  <article class="card">
+    <h2>失败矩阵</h2>
+    <div class="stack">
+      <div class="tool"><code>缺 URL/模型</code><span>502，model_pending 草稿可保留</span></div>
+      <div class="tool"><code>请求超时</code><span>502，不静默重试</span></div>
+      <div class="tool"><code>非 JSON/键错</code><span>502/409，不进入正式对象</span></div>
+      <div class="tool"><code>门禁未过</code><span>409，返回具体失败项</span></div>
+      <div class="tool"><code>final 先于工具</code><span>409，规划被拒绝</span></div>
+      <div class="tool"><code>确认时观测被改</span><span>409，摘要或内容不符即拒绝</span></div>
+    </div>
+  </article>
+  <article class="card accent">
+    <h2>已做的可靠性动作</h2>
+    <ul class="checklist">
+      <li>同一输入 upsert，不产生重复生效记录</li>
+      <li>确认重放每个工具并校验 SHA</li>
+      <li>改写只允许改改进清单，归因与引用仍归模型</li>
+      <li>设置密钥封印、掩码、可单独清除</li>
+      <li>静态页面与 API 分开，错误不吞</li>
+    </ul>
+  </article>
+</section>
+
+<section class="card">
+  <h2>已知限制</h2>
+  <p>品类词典是 8 维默认词表加覆盖机制，反讽和双重否定仍会漏判；星级加权不区分退款后的实际损失；真实模型效果需商家授权数据另行评测。本仓证明协议接入、证据链与门禁，不宣称归因质量。</p>
+</section>
+{% endblock %}

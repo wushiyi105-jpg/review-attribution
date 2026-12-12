@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <div class="eyebrow">方法</div>
+    <h1>硬事实可复算，判断留给模型</h1>
+    <p>先用确定性规则锁住数量、比例、等级下限和引用归属，再让模型解释为什么。</p>
+  </div>
+  <div class="pill">16 项门禁</div>
+</section>
+
+<section class="grid two">
+  <article class="card">
+    <h2>程序负责</h2>
+    <ul class="checklist">
+      <li>清洗：空文本、少 5 字、重复文本剔除</li>
+      <li>差评：星级 ≤ 阈值（默认 3）</li>
+      <li>维度：8 维品类词典与否定词窗口</li>
+      <li>影响度：Σ(4 − rating)，再按条数排序</li>
+      <li>系统性：≥3 条且 ≥20% 差评</li>
+      <li>配送：整体中位 vs 物流类中位</li>
+    </ul>
+  </article>
+  <article class="card accent">
+    <h2>模型负责</h2>
+    <ul class="checklist">
+      <li>每个维度的根因判断</li>
+      <li>证据与原话之间的语义对应</li>
+      <li>逐字选择代表引用</li>
+      <li>改进任务、责任方与验收口径</li>
+      <li>先查哪个工具、何时证据足够</li>
+    </ul>
+  </article>
+</section>
+
+<section class="card">
+  <h2>七类门禁</h2>
+  <div class="gate-grid">
+    <div><b>G1</b><span>结构与长度</span></div>
+    <div><b>G2</b><span>维度一一对应、引用覆盖</span></div>
+    <div><b>G3</b><span>等级服从系统性</span></div>
+    <div><b>G4</b><span>数字可回溯硬事实</span></div>
+    <div><b>G5</b><span>责任方、优先级、任务覆盖</span></div>
+    <div><b>G6</b><span>引用逐字且归属正确</span></div>
+    <div><b>G7</b><span>禁止删差评/返现/骚扰等</span></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>确认不是盖章</h2>
+  <p>确认时会按规划轨迹逐个重放工具：工具名、参数、观测内容和 SHA-256 任一不符就拒绝；随后重跑全部输出门禁并校验最终摘要。这样“确认”锁住的是实际证据链，而不是一段文本。</p>
+</section>
+{% endblock %}

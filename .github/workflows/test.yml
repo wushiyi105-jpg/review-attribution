@@ -16,6 +16,7 @@ jobs:
         python-version: ["3.10", "3.12"]
     env:
       REVIEW_ATTRIBUTION_SYNTHETIC_EVIDENCE: evidence/synthetic-http-evidence.json
+      REVIEW_ATTRIBUTION_AGENT_EVIDENCE: evidence/agent-plan-evidence.json
       REVIEW_ATTRIBUTION_DB: build/review-attribution.sqlite3
     steps:
       - name: Checkout
@@ -54,6 +55,24 @@ jobs:
           assert len(data["input_sha256"]) == 64
           print("evidence ok", data["final_sha256"])
           PY
+      - name: Verify agent-plan evidence
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          path = Path("evidence/agent-plan-evidence.json")
+          data = json.loads(path.read_text(encoding="utf-8"))
+          assert data["synthetic"] is True
+          assert data["gate_passed"] is True
+          assert data["gate_checks"] == 16
+          assert data["model_http_requests"] == 4
+          assert data["plan"]["tool_calls"] == 3
+          assert data["plan"]["step_count"] == 4
+          assert data["plan"]["tools"] == [
+              "review_overview", "aspect_detail", "quote_pool"
+          ]
+          print("agent evidence ok", data["review_id"])
+          PY
       - name: Upload JUnit
         if: always()
         uses: actions/upload-artifact@v4
@@ -66,7 +85,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: synthetic-evidence-${{ matrix.python-version }}
-          path: evidence/synthetic-http-evidence.json
+          path: |
+            evidence/synthetic-http-evidence.json
+            evidence/agent-plan-evidence.json
           if-no-files-found: warn
       - name: Doctor
         run: python -m review_attribution doctor

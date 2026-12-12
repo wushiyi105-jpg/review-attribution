@@ -9,6 +9,19 @@ A merchant-side (B2B) tool: turn a month of customer reviews into an auditable *
 
 The model may not rewrite counts, shares, days or severity levels. Seven gate families block any answer that tries.
 
+## Stage C: evidence first
+
+The agent path is a tool-or-final planner, not a blind one-shot answer:
+
+- 7 read-only tools: overview, aspect detail, review detail, quote pool, delivery, excluded reviews and sources.
+- One decision per step, at most 5 steps: call one tool or emit `final`.
+- `final` before any successful tool call is rejected.
+- Confirmation replays every tool observation and compares content plus SHA-256, then re-runs all gates.
+- Tampering with an observation or the output makes confirmation fail.
+
+Different valid model responses can change which aspect is inspected first, which quote is selected,
+and the improvement order and acceptance checks. Counts, shares, days, severity and P0 constraints stay fixed.
+
 ## Gates
 
 | Gate | Blocks |
@@ -33,13 +46,19 @@ python -m review_attribution intake --input examples/review-attribution-case.jso
 export LLM_BASE_URL=https://your-endpoint/v1
 export LLM_MODEL=your-model
 python -m review_attribution run --input examples/review-attribution-case.json --out review.json
+python -m review_attribution agent --input examples/review-attribution-case.json --out review.json
 python -m review_attribution show --review RA-XXXXXXXXXXXX
+python -m review_attribution settings-set --base-url https://your-endpoint/v1 --model your-model --api-key sk-...
+python -m review_attribution settings-probe
 uvicorn review_attribution.iface.web:app --reload
 ```
 
+The web UI has seven pages: landing, workbench, detail, method, assistant, settings and reliability.
+The BYOK page stores one SQLite row; the API key is sealed with a SHA-256-derived key plus a nonce and only the last four characters are shown.
+
 ## Failure behaviour
 
-Missing model configuration, timeouts, non-2xx responses, malformed JSON and gate failures all fail loudly; nothing is persisted and no reason tree is produced. Confirming a tree re-checks its digest and refuses tampered content.
+Missing model configuration, timeouts, non-2xx responses, malformed JSON, plan violations and gate failures all fail loudly; nothing is persisted and no reason tree is produced. Confirming a tree replays tool observations and re-checks its digest, refusing tampered content.
 
 ## Boundaries
 

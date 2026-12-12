@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <div class="eyebrow">模型助手</div>
+    <h1>它先查什么，为什么继续查</h1>
+    <p>模型看到工具目录和已返回证据，每次只做一个决定：查一个工具，或收口。最多 5 步。</p>
+  </div>
+  <div class="pill">可换模型，不可换事实</div>
+</section>
+
+<section class="grid two">
+  <article class="card">
+    <h2>七个只读工具</h2>
+    <div class="stack">
+      <div class="tool"><code>review_overview</code><span>总览、均分、差评率、维度顺序</span></div>
+      <div class="tool"><code>aspect_detail</code><span>某维度的条数、占比、影响度、系统性</span></div>
+      <div class="tool"><code>review_detail</code><span>按 R 编号读原文、星级、命中维度</span></div>
+      <div class="tool"><code>quote_pool</code><span>某维度最多 3 条可引用原文</span></div>
+      <div class="tool"><code>delivery_detail</code><span>配送中位与差值</span></div>
+      <div class="tool"><code>excluded_detail</code><span>清洗剔除了什么、为什么</span></div>
+      <div class="tool"><code>source_lookup</code><span>来源名称、版本与备注</span></div>
+    </div>
+  </article>
+  <article class="card accent">
+    <h2>一个合成轨迹</h2>
+    <ol class="trace">
+      <li><b>review_overview</b>：先确认差评率与维度</li>
+      <li><b>aspect_detail</b>：核对物流是否系统性</li>
+      <li><b>quote_pool</b>：取物流类原话逐字引用</li>
+      <li><b>delivery_detail</b>：确认 3 天中位差</li>
+      <li><b>final</b>：原因树、引用与改进清单</li>
+    </ol>
+    <p class="muted">下一步取决于上一步观测：若物流不系统性，模型会改查客服或包装，而不是套固定模板。</p>
+  </article>
+</section>
+
+<section class="card">
+  <h2>四能力落点</h2>
+  <div class="cap-grid">
+    <div><b>判断</b><p>维度等级与根因</p></div>
+    <div><b>解释</b><p>证据与原话对应</p></div>
+    <div><b>生成</b><p>原因树与整改清单</p></div>
+    <div><b>规划</b><p>选择下一步工具与收口时机</p></div>
+  </div>
+</section>
+{% endblock %}

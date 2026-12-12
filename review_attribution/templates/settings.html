@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <div class="eyebrow">设置</div>
+    <h1>接入你的模型，密钥不原样回显</h1>
+    <p>保存到单行 SQLite，密钥加 nonce 后封印；页面只显示末四位。数据库配置优先于环境变量。</p>
+  </div>
+  <div id="settings-source" class="pill muted">读取中</div>
+</section>
+
+<section class="grid two">
+  <article class="card">
+    <h2>模型接入</h2>
+    <label class="label" for="base-url">Base URL</label>
+    <input id="base-url" type="url" placeholder="https://api.example.com/v1">
+    <label class="label" for="model-name">模型名</label>
+    <input id="model-name" type="text" placeholder="glm-4.6">
+    <label class="label" for="api-key">API Key（留空则不覆盖）</label>
+    <input id="api-key" type="password" autocomplete="off" placeholder="sk-...">
+    <div class="inline end">
+      <button id="save-settings" class="button primary">保存设置</button>
+      <button id="probe-settings" class="button ghost">探测一次</button>
+    </div>
+    <div id="settings-status" class="status"></div>
+  </article>
+  <article class="card">
+    <h2>当前状态</h2>
+    <dl class="digests">
+      <dt>来源</dt><dd id="v-source">—</dd>
+      <dt>Base URL</dt><dd id="v-base">—</dd>
+      <dt>模型</dt><dd id="v-model">—</dd>
+      <dt>密钥</dt><dd id="v-key">—</dd>
+      <dt>更新时间</dt><dd id="v-updated">—</dd>
+    </dl>
+    <button id="clear-key" class="button danger">清除密钥</button>
+    <p class="muted">环境变量仍可作为后备；清除后不会生成假结果，调用会明确失败。</p>
+  </article>
+</section>
+
+<section class="card">
+  <h2>安全边界</h2>
+  <ul class="checklist">
+    <li>日志与 API 响应都不回显原始 Key</li>
+    <li>单行表只保留一组配置，避免多租户串用</li>
+    <li>密钥可单独清除，URL 与模型名保留</li>
+    <li>探测失败返回明确错误，不伪装成功</li>
+  </ul>
+</section>
+{% endblock %}
+{% block scripts %}<script src="/static/settings.js"></script>{% endblock %}

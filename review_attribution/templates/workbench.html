@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <div class="eyebrow">工作台</div>
+    <h1>把一整个评论窗口变成原因树</h1>
+    <p>载入样例或粘贴商家导出的评论 JSON；模型会先查证据，再输出归因、引用和改进清单。</p>
+  </div>
+  <div class="pill">tool-or-final · 最多 5 步</div>
+</section>
+
+<section class="grid workbench">
+  <article class="card">
+    <div class="card-head">
+      <h2>输入</h2>
+      <div class="inline">
+        <button id="load-sample" class="button ghost small">载入样例</button>
+        <a class="button ghost small" href="/sample">原始 JSON</a>
+      </div>
+    </div>
+    <label class="label" for="case-json">评论窗口 JSON</label>
+    <textarea id="case-json" spellcheck="false" placeholder="点击「载入样例」开始"></textarea>
+    <div class="inline end">
+      <span id="run-status" class="status">等待输入</span>
+      <button id="run-agent" class="button primary">查证据并生成原因树</button>
+    </div>
+    <div id="error-box" class="error hidden"></div>
+  </article>
+
+  <article class="card">
+    <div class="card-head">
+      <h2>本次结果</h2>
+      <span id="result-badge" class="pill muted">未运行</span>
+    </div>
+    <div id="review-result" class="result empty">生成后会显示复核编号、规划轨迹与原因树入口。</div>
+    <div id="plan-box" class="plan hidden"></div>
+  </article>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>历史复核</h2>
+    <button id="refresh-list" class="button ghost small">刷新</button>
+  </div>
+  <div id="review-list" class="list">暂无复核记录。</div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="/static/workbench.js"></script>{% endblock %}

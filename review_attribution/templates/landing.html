@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="eyebrow">商家侧 · 原因结构 · 可验收</div>
+  <h1>别只回一条差评，<br>把这一月的差评归成一张原因树。</h1>
+  <p class="lead">
+    程序先算可复算的事实：有效评论、差评率、维度命中、加权影响度、系统性问题、配送中位差。
+    模型只做三件程序做不到的事：语义归因、逐字选代表引用、提出带验收口径的改进任务。
+  </p>
+  <div class="actions">
+    <a class="button primary" href="/workbench">打开工作台</a>
+    <a class="button ghost" href="/sample">查看合成样例</a>
+  </div>
+  <div class="stats">
+    <div><strong>7</strong><span>只读证据工具</span></div>
+    <div><strong>5</strong><span>步 tool-or-final 上限</span></div>
+    <div><strong>16</strong><span>项门禁检查</span></div>
+    <div><strong>0</strong><span>缺模型时的假成功</span></div>
+  </div>
+</section>
+
+<section class="grid two">
+  <article class="card">
+    <h2>它回答什么</h2>
+    <p>这个月差评集中在哪几条链路、各占多少、先改哪条、改完拿什么验收。</p>
+    <ul>
+      <li>原因维度与提及占比、影响度排序</li>
+      <li>系统性问题的等级与 P0 约束</li>
+      <li>每条整改的负责方与可观察验收口径</li>
+    </ul>
+  </article>
+  <article class="card accent">
+    <h2>它不做什么</h2>
+    <p>不是 C 端评价浏览，不生成单条回复模板，不建议删差评、返现、刷单或骚扰顾客。</p>
+    <p class="muted">同批差异化：`return-triage` 判单条工单归谁处理，本仓判评论总体的原因结构。</p>
+  </article>
+</section>
+
+<section class="flow">
+  <h2>四步得到可复核的原因树</h2>
+  <div class="step"><b>01</b><div><h3>导入并清洗</h3><p>空文本、过短、重复评论剔除，保留原始文本用于逐字引用。</p></div></div>
+  <div class="step"><b>02</b><div><h3>算硬事实</h3><p>词典命中、否定抑制、星级加权、系统性阈值、配送中位对比。</p></div></div>
+  <div class="step"><b>03</b><div><h3>模型查证据再归因</h3><p>最多 5 步，每步只查一个只读工具；final 前必须至少成功读一次证据。</p></div></div>
+  <div class="step"><b>04</b><div><h3>确认与回访</h3><p>确认时逐工具重放，内容或 SHA 不符即拒绝；原因树可回访、导出、复核。</p></div></div>
+</section>
+{% endblock %}

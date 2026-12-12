@@ -11,7 +11,7 @@ from rich.console import Console
 from rich.table import Table
 
 from review_attribution import __version__
-from review_attribution.domain import store
+from review_attribution.domain import ai_settings, store
 from review_attribution.domain.engine import (
     CaseValidationError,
     GateRejected,
@@ -19,9 +19,11 @@ from review_attribution.domain.engine import (
     build_draft,
     confirm_review,
     load_case,
+    run_agent_review,
     run_review,
 )
 from review_attribution.domain.model import ModelError
+from review_attribution.domain.plan import PlanError
 
 app = typer.Typer(help="差评归因：B 端商家侧，把差评归成原因并给出改进清单")
 console = Console()
@@ -83,6 +85,38 @@ def run(
     console.print(
         f"有效评论 {counts['valid']} 条｜差评 {counts['negatives']} 条｜"
         f"维度 {counts['aspects']} 个｜门禁 {len(review['gate']['checks'])} 项全过"
+    )
+
+
+@app.command()
+def agent(
+    input_path: Annotated[Path, typer.Option("--input", "-i", exists=True, dir_okay=False)],
+    db: Annotated[Path | None, typer.Option("--db", dir_okay=False)] = None,
+    out: Annotated[Path | None, typer.Option("--out", "-o", dir_okay=False)] = None,
+) -> None:
+    """Run the tool-or-final planner, gates and persist the reason tree."""
+    try:
+        case = load_case(input_path)
+        review = run_agent_review(case)
+    except CaseValidationError as exc:
+        console.print(f"[red]输入无效：{exc}[/red]")
+        raise typer.Exit(2) from exc
+    except (ModelError, GateRejected, PlanError) as exc:
+        console.print(f"[red]模型、门禁或规划失败：{exc}[/red]")
+        raise typer.Exit(3) from exc
+    conn = store.connect(db or default_db())
+    try:
+        store.save_review(conn, review)
+    finally:
+        conn.close()
+    if out is not None:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(review, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    summary = review["plan_summary"]
+    console.print(f"[green]复核 {review['review_id']} 已生成（规划模式）[/green]")
+    console.print(
+        f"步骤 {summary['step_count']}｜工具 {summary['tool_calls']}｜"
+        f"门禁 {len(review['gate']['checks'])} 项全过"
     )
 
 
@@ -187,6 +221,46 @@ def history(
             str(item["systemic"]),
         )
     console.print(table)
+
+
+@app.command("settings-show")
+def settings_show() -> None:
+    """Show effective model settings with a masked key."""
+    view = ai_settings.settings_view()
+    console.print(json.dumps(view, ensure_ascii=False, indent=2))
+
+
+@app.command("settings-set")
+def settings_set(
+    base_url: Annotated[str, typer.Option("--base-url")],
+    model: Annotated[str, typer.Option("--model")],
+    api_key: Annotated[str | None, typer.Option("--api-key")] = None,
+) -> None:
+    """Save BYOK settings into the single-row SQLite store."""
+    try:
+        view = ai_settings.save_settings(base_url, model, api_key)
+    except ValueError as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(2) from exc
+    console.print(f"[green]已保存[/green] key={view['key_masked']} source={view['source']}")
+
+
+@app.command("settings-clear")
+def settings_clear() -> None:
+    """Delete the stored API key (URL and model remain)."""
+    view = ai_settings.clear_key()
+    console.print(f"[green]密钥已清除[/green] has_key={view['has_key']}")
+
+
+@app.command("settings-probe")
+def settings_probe() -> None:
+    """Probe the saved model endpoint with one request."""
+    try:
+        result = ai_settings.probe_saved()
+    except ModelError as exc:
+        console.print(f"[red]探测失败：{exc}[/red]")
+        raise typer.Exit(3) from exc
+    console.print(f"[green]探测成功[/green] {result}")
 
 
 @app.command()

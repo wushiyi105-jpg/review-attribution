@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <div class="eyebrow">复核详情</div>
+    <h1 id="detail-title">加载原因树中</h1>
+    <p id="detail-sub">复核编号 {{ review_id }}</p>
+  </div>
+  <div class="inline">
+    <a id="export-card" class="button ghost" href="#">导出 Markdown</a>
+    <button id="confirm-review" class="button primary">确认并锁定</button>
+  </div>
+</section>
+
+<div id="detail-error" class="error hidden"></div>
+<section class="grid summary-grid">
+  <article class="card"><span class="kicker">有效 / 差评</span><strong id="m-counts">—</strong><p>清洗后的可解释样本</p></article>
+  <article class="card"><span class="kicker">差评率 / 均分</span><strong id="m-ratings">—</strong><p>按星级与有效评论计算</p></article>
+  <article class="card"><span class="kicker">系统性问题</span><strong id="m-systemic">—</strong><p>≥3 条且 ≥20% 差评</p></article>
+  <article class="card"><span class="kicker">规划工具</span><strong id="m-tools">—</strong><p>final 前至少一次成功</p></article>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>模型综述</h2><span id="status-badge" class="pill">—</span></div>
+  <p id="summary" class="summary">—</p>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>证据规划轨迹</h2><span class="pill muted">只读工具</span></div>
+  <ol id="plan-trace" class="trace"><li>加载中</li></ol>
+</section>
+
+<section class="grid two">
+  <article class="card">
+    <h2>原因与等级</h2>
+    <div id="attributions" class="stack"></div>
+  </article>
+  <article class="card">
+    <h2>代表原话</h2>
+    <div id="quotes" class="stack"></div>
+  </article>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>改进清单</h2><span class="pill muted">系统性 = P0</span></div>
+  <div id="actions" class="stack"></div>
+</section>
+
+<section class="card muted-card">
+  <h2>摘要链</h2>
+  <dl id="digests" class="digests"></dl>
+</section>
+{% endblock %}
+{% block scripts %}<script>window.REVIEW_ID = {{ review_id | tojson }};</script><script src="/static/detail.js"></script>{% endblock %}
