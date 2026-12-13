@@ -68,4 +68,4 @@ Missing model configuration, timeouts, non-2xx responses, malformed JSON, plan v
 
 ## Author
 
-Ophelia Hartwell · GitHub @wuOphelia Hartwell105-jpg · CandiceUrbanova@outlook.com
+Ophelia Hartwell · GitHub @wushiyi105-jpg · CandiceUrbanova@outlook.com

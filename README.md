@@ -114,4 +114,4 @@ tests/          契约、硬事实、模型、门禁、代理规划、端到端�
 
 ## 作者
 
-Ophelia Hartwell · GitHub @wuOphelia Hartwell105-jpg · CandiceUrbanova@outlook.com
+Ophelia Hartwell · GitHub @wushiyi105-jpg · CandiceUrbanova@outlook.com
