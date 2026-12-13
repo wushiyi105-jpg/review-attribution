@@ -9,7 +9,7 @@ description = "差评归因：B 端商家侧，把差评归成原因并给出改
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-authors = [{ name = "Shiyi · 18384198104" }]
+authors = [{ name = "Ophelia Hartwell", email = "CandiceUrbanova@outlook.com" }]
 dependencies = [
   "fastapi>=0.115,<1",
   "uvicorn>=0.30,<1",
