@@ -95,7 +95,7 @@ def test_store_upsert_keeps_latest_version(
                 "aspect_id": item["aspect_id"],
                 "owner": "物流" if item["aspect_id"] == "A-LOGISTICS" else item["owner"],
                 "priority": item["priority"],
-                "task": item["task"],
+                "task": item["task"] + "（改版）",
                 "success_check": item["success_check"],
             }
             for item in review["model_output"]["actions"]

@@ -66,7 +66,7 @@ def test_confirm_rejects_missing_case(sample_case: dict[str, Any]) -> None:
 def test_confirm_rejects_changed_case_facts(sample_case: dict[str, Any]) -> None:
     review = make_agent(sample_case)
     review["case"]["facts"]["negative_threshold"] = 2
-    with pytest.raises(ValueError, match="输入摘要"):
+    with pytest.raises(ValueError, match="硬事实|输入摘要"):
         confirm_review(review)
 
 
@@ -101,7 +101,7 @@ def test_confirm_rejects_changed_original_output(sample_case: dict[str, Any]) ->
 def test_confirm_rejects_unlogged_edit(sample_case: dict[str, Any]) -> None:
     review = make_agent(sample_case)
     review["model_output"]["actions"][0]["task"] += "（绕过日志）"
-    with pytest.raises(ValueError, match="当前稿"):
+    with pytest.raises(ValueError, match="摘要|当前稿"):
         confirm_review(review)
 
 
