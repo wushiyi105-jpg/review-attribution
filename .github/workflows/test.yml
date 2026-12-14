@@ -86,6 +86,11 @@ jobs:
           assert agent["gate"]["passed"] is True
           assert agent["plan_summary"]["tool_calls"] == 3
           assert agent["plan_summary"]["step_count"] == 4
+          confirmed = json.loads((root / "confirm-review.json").read_text(encoding="utf-8"))
+          assert confirmed["status"] == "confirmed"
+          assert (root / "confirm-review.md").read_text(encoding="utf-8").startswith(
+              "# 差评原因树与改进清单"
+          )
           a = json.loads((root / "base-a-review.json").read_text(encoding="utf-8"))
           b = json.loads((root / "base-b-review.json").read_text(encoding="utf-8"))
           assert a["final_sha256"] != b["final_sha256"]
@@ -107,7 +112,7 @@ jobs:
           assert live["env_base_used_server_a"] is True
           manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
           assert manifest["mismatches"] == 0
-          assert len(manifest["files"]) == 13
+          assert len(manifest["files"]) == 15
           for name, expected in manifest["files"].items():
               raw = (root / name).read_bytes()
               assert len(raw) == expected["bytes"]

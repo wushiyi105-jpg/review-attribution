@@ -116,7 +116,11 @@ def _final_payload(
         "gate": gate_passed,
         "edit_log": _digest(edit_log),
         "stage": stage,
-        "model_meta": _digest(model_meta),
+        # The endpoint URL is runtime environment, not business content; its
+        # integrity is covered separately by model_meta_sha256.
+        "model_meta": _digest(
+            {key: value for key, value in model_meta.items() if key != "base_url"}
+        ),
     }
     if plan is not None:
         summary = plan_summary(plan)

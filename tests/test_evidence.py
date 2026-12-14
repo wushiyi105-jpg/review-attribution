@@ -12,7 +12,12 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from review_attribution.domain.engine import apply_edits, run_agent_review, run_review
+from review_attribution.domain.engine import (
+    apply_edits,
+    confirm_review,
+    run_agent_review,
+    run_review,
+)
 from review_attribution.domain.facts import build_facts
 from review_attribution.domain.model import HttpTransport, ModelConfig
 from review_attribution.iface.web import app as web_app
@@ -127,6 +132,12 @@ def test_archive_actual_agent_artifacts_and_manifest(
     write_json(root, "agent-http-exchanges.json", model_server.exchanges[-4:])
     write_json(root, "agent-plan.json", agent_review["plan"])
     assert model_server.authorizations[-1] == "Bearer agent-key"
+    confirmed_agent = confirm_review(agent_review)
+    assert confirmed_agent["status"] == "confirmed"
+    write_json(root, "confirm-review.json", confirmed_agent)
+    (root / "confirm-review.md").write_text(
+        confirmed_agent["reason_tree_markdown"] + "\n", encoding="utf-8"
+    )
 
     actions = copy.deepcopy(agent_review["model_output"]["actions"])
     actions[0]["task"] += "（证据编辑）"
@@ -242,6 +253,8 @@ def test_archive_actual_agent_artifacts_and_manifest(
         "base-b-review.json",
         "agent-review.json",
         "agent-review.md",
+        "confirm-review.json",
+        "confirm-review.md",
         "agent-http-exchanges.json",
         "agent-plan.json",
         "edit-before.json",
