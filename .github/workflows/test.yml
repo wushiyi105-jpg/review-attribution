@@ -17,6 +17,7 @@ jobs:
     env:
       REVIEW_ATTRIBUTION_SYNTHETIC_EVIDENCE: evidence/synthetic-http-evidence.json
       REVIEW_ATTRIBUTION_AGENT_EVIDENCE: evidence/agent-plan-evidence.json
+      REVIEW_ATTRIBUTION_EVIDENCE_DIR: evidence/test-evidence
       REVIEW_ATTRIBUTION_DB: build/review-attribution.sqlite3
     steps:
       - name: Checkout
@@ -73,6 +74,48 @@ jobs:
           ]
           print("agent evidence ok", data["review_id"])
           PY
+      - name: Verify test evidence
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+          root = Path("evidence/test-evidence")
+          agent = json.loads((root / "agent-review.json").read_text(encoding="utf-8"))
+          assert agent["stage"] == "C"
+          assert agent["gate"]["passed"] is True
+          assert agent["plan_summary"]["tool_calls"] == 3
+          assert agent["plan_summary"]["step_count"] == 4
+          a = json.loads((root / "base-a-review.json").read_text(encoding="utf-8"))
+          b = json.loads((root / "base-b-review.json").read_text(encoding="utf-8"))
+          assert a["final_sha256"] != b["final_sha256"]
+          edited = json.loads((root / "edit-review.json").read_text(encoding="utf-8"))
+          assert edited["edited"] is True
+          assert edited["original_output_sha256"] != edited["edited_output_sha256"]
+          assert len(edited["edit_log"]) == 1
+          failed = json.loads((root / "failure-recovery.json").read_text(encoding="utf-8"))
+          assert failed["plan"][0]["ok"] is False
+          assert "ToolArgumentError" in failed["plan"][0]["error"]
+          exchanges = json.loads((root / "agent-http-exchanges.json").read_text(encoding="utf-8"))
+          assert len(exchanges) == 4
+          assert exchanges[-1]["authorization"] == "Bearer agent-key"
+          live = json.loads((root / "live-byok.json").read_text(encoding="utf-8"))
+          assert live["a_bearer"] == "Bearer key-a"
+          assert live["b_bearer"] == "Bearer key-b"
+          assert live["after_clear_auth"] == ""
+          assert live["env_key_auth"] == "Bearer env-key"
+          assert live["env_base_used_server_a"] is True
+          manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
+          assert manifest["mismatches"] == 0
+          assert len(manifest["files"]) == 13
+          for name, expected in manifest["files"].items():
+              raw = (root / name).read_bytes()
+              assert len(raw) == expected["bytes"]
+              assert hashlib.sha256(raw).hexdigest() == expected["sha256"]
+          tamper = json.loads((root / "manifest-tamper-check.json").read_text(encoding="utf-8"))
+          assert len(tamper["mismatches"]) == 1
+          print("test evidence ok", agent["final_sha256"], edited["final_sha256"])
+          PY
       - name: Upload JUnit
         if: always()
         uses: actions/upload-artifact@v4
@@ -88,6 +131,13 @@ jobs:
           path: |
             evidence/synthetic-http-evidence.json
             evidence/agent-plan-evidence.json
+          if-no-files-found: warn
+      - name: Upload test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-evidence-${{ matrix.python-version }}
+          path: evidence/test-evidence/**
           if-no-files-found: warn
       - name: Doctor
         run: python -m review_attribution doctor

@@ -31,7 +31,7 @@
 - 七页：总览、工作台、详情、方法、助手、设置、可靠性。
 - 桌面截图 5 张、移动截图 2 张，见 `docs/screenshots/`。
 - BYOK：SQLite 单行设置；Key 用 SHA-256 派生密钥异或 + nonce 封印；页面只回显末四位；探测失败 502。
-- 设置优先级：数据库有配置时覆盖环境变量；否则读 `LLM_BASE_URL` / `LLM_MODEL` / `LLM_API_KEY`。
+- 设置优先级：`LLM_BASE_URL` / `LLM_MODEL` / `LLM_API_KEY` / `LLM_TIMEOUT_SECONDS` 中非空环境变量逐字段优先，其余读 SQLite。
 
 ## 4. 可靠性
 

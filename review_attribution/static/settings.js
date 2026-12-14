@@ -6,12 +6,18 @@ function status(message, error = false) {
 }
 
 function render(view) {
-  $("v-source").textContent = view.source === "database" ? "SQLite 设置" : "环境变量";
+  const labels = {
+    environment: "环境变量（逐字段优先）",
+    database: "SQLite 保存值",
+    mixed: "环境变量 + SQLite 混合",
+    unset: "未配置",
+  };
+  $("v-source").textContent = labels[view.source] || view.source;
   $("v-base").textContent = view.base_url || "未配置";
   $("v-model").textContent = view.model || "未配置";
   $("v-key").textContent = view.key_masked || "未配置";
   $("v-updated").textContent = view.updated_at || "—";
-  $("settings-source").textContent = view.source === "database" ? "数据库配置优先" : "环境变量";
+  $("settings-source").textContent = labels[view.source] || view.source;
   $("base-url").value = view.base_url || "";
   $("model-name").value = view.model || "";
 }

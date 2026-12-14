@@ -40,7 +40,7 @@ def _evidence(row: dict[str, Any]) -> str:
     )
 
 
-def build_output(facts: dict[str, Any]) -> dict[str, Any]:
+def build_output(facts: dict[str, Any], variant: int = 0) -> dict[str, Any]:
     reviews = _review_map(facts)
     attributions = []
     quotes = []
@@ -98,9 +98,14 @@ def build_output(facts: dict[str, Any]) -> dict[str, Any]:
         "包装与密封问题则指向出货防护和来料检验。"
         "建议先处理系统性问题，再按周复盘偶发维度，避免用补偿掩盖流程缺陷。"
     )
-    return {
+    result = {
         "summary": summary,
         "attributions": attributions,
         "quotes": quotes,
         "actions": actions,
     }
+    if variant:
+        result["summary"] = "复核版本：" + summary
+        result["attributions"][0]["root_cause"] += " 复核时把同一根因放回履约链路中交叉验证。"
+        result["actions"][0]["task"] += "（第二轮复核）"
+    return result

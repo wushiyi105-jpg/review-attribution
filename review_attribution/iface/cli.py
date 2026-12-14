@@ -268,10 +268,11 @@ def doctor() -> None:
     """Report package, sample and model configuration availability."""
     root = Path(__file__).resolve().parents[2]
     sample = root / "examples" / "review-attribution-case.json"
+    view = ai_settings.settings_view()
     console.print(f"package=review_attribution version={__version__}")
     console.print(f"sample={'ok' if sample.exists() else 'missing'} path={sample}")
-    configured = bool(os.environ.get("LLM_BASE_URL")) and bool(os.environ.get("LLM_MODEL"))
-    console.print(f"model_config={'ok' if configured else 'missing'}")
+    configured = bool(view["base_url"]) and bool(view["model"])
+    console.print(f"model_config={'ok' if configured else 'missing'} source={view['source']}")
     if not sample.exists():
         raise typer.Exit(1)
 

@@ -78,8 +78,10 @@ function render(review) {
   $("digests").innerHTML = [
     ["input", review.input_sha256],
     ["hard_facts", review.hard_facts_sha256],
-    ["model_output", review.model_output_sha256],
+    ["original_output", review.original_output_sha256],
+    ["edited_output", review.edited_output_sha256],
     ["final", review.final_sha256],
+    ["编辑", `${(review.edit_log || []).length} 处 actions 变更`],
     ["review_id", review.review_id],
   ]
     .map(([key, value]) => `<dt>${esc(key)}</dt><dd>${esc(value)}</dd>`)

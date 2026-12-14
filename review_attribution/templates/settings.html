@@ -4,7 +4,7 @@
   <div>
     <div class="eyebrow">设置</div>
     <h1>接入你的模型，密钥不原样回显</h1>
-    <p>保存到单行 SQLite，密钥加 nonce 后封印；页面只显示末四位。数据库配置优先于环境变量。</p>
+    <p>保存到单行 SQLite，密钥加 nonce 后封印；页面只显示末四位。环境变量中非空的字段优先，其余读取 SQLite 保存值。</p>
   </div>
   <div id="settings-source" class="pill muted">读取中</div>
 </section>
@@ -34,7 +34,7 @@
       <dt>更新时间</dt><dd id="v-updated">—</dd>
     </dl>
     <button id="clear-key" class="button danger">清除密钥</button>
-    <p class="muted">环境变量仍可作为后备；清除后不会生成假结果，调用会明确失败。</p>
+    <p class="muted">清除只删除应用保存的 Key，不会删除外部显式 Key；不会生成假结果，调用失败会明确报错。</p>
   </article>
 </section>
 

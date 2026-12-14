@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.1 - 2026-12-14
+
+- 确认时从持久化的原始 case 重建 input、硬事实正文/摘要、阶段 A 字段与来源，不再信任记录里的派生值；B 阶段禁止计划，C 阶段必须有计划并逐步核成功/失败观测、连续步序、唯一末步 final 与原模型稿绑定。
+- 保存原模型稿/原 SHA 与 `actions` 编辑终稿/before-after 日志，确认时按日志从原稿重放；`model_output_sha256` 保留原稿，新增 `edited_output_sha256`，导出与详情展示两套来源。
+- `plan_summary`、`plan_explanation`、`model_meta` 从 trace/调用记录重建并纳入 final SHA；失败工具必须复现同一 `Type: message`。
+- 模型设置改为每次调用实时 `effective_config`：环境非空字段优先、其余读 SQLite；移除全局 `apply_env` 注入，清除应用 Key 不影响外部显式 Key，探测与业务均使用同一实时配置。
+- 新增 hardening/settings/evidence 测试；CI 归档实际 Agent、双合法模型稿、编辑原/终稿、失败恢复与 13 文件原始字节 manifest，单字节变化可检出。
+
 ## 0.4.0 - 2026-12-12
 
 - 新增 7 个只读证据工具：总览、维度、评论、引用池、配送、剔除、来源；每条观测带 SHA-256。

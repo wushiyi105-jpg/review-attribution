@@ -11,8 +11,20 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from review_attribution.domain.model import ModelError, ModelNotConfigured, probe_model
+from review_attribution.domain.model import (
+    ModelConfig,
+    ModelError,
+    ModelNotConfigured,
+    probe_model,
+)
 from review_attribution.domain.store import db_path
+
+ENV_FIELDS = {
+    "base_url": "LLM_BASE_URL",
+    "model": "LLM_MODEL",
+    "api_key": "LLM_API_KEY",
+    "timeout": "LLM_TIMEOUT_SECONDS",
+}
 
 
 def _secret() -> bytes:
@@ -72,6 +84,34 @@ class SettingsStore:
             ).fetchone()
         return row or ("", "", "", "")
 
+    def saved_values(self) -> dict[str, str]:
+        base_url, model, sealed, _ = self._row()
+        try:
+            key = unseal(sealed) if sealed else ""
+        except ValueError:
+            key = ""
+        return {"base_url": base_url, "model": model, "api_key": key}
+
+    def resolved(self) -> dict[str, Any]:
+        saved = self.saved_values()
+        values: dict[str, Any] = {}
+        sources: dict[str, str] = {}
+        for field, env_name in ENV_FIELDS.items():
+            env_value = (os.getenv(env_name) or "").strip()
+            if env_value:
+                values[field] = env_value
+                sources[field] = "environment"
+            elif field == "timeout":
+                values[field] = "30"
+                sources[field] = "default"
+            elif saved.get(field):
+                values[field] = saved[field]
+                sources[field] = "database"
+            else:
+                values[field] = ""
+                sources[field] = "unset"
+        return {"values": values, "sources": sources, "saved": saved}
+
     def save(self, base_url: str, model: str, api_key: str | None) -> dict[str, Any]:
         sealed = self._row()[2]
         if api_key is not None and api_key.strip():
@@ -97,23 +137,42 @@ class SettingsStore:
         return self.view()
 
     def view(self) -> dict[str, Any]:
-        base_url, model, sealed, updated = self._row()
+        resolved = self.resolved()
+        values = resolved["values"]
+        saved = resolved["saved"]
+        sources = resolved["sources"]
         try:
-            key = unseal(sealed) if sealed else ""
-        except ValueError:
-            key = ""
-        source = "database" if base_url or model or sealed else "environment"
-        if source == "environment":
-            base_url = os.getenv("LLM_BASE_URL", "").strip()
-            model = os.getenv("LLM_MODEL", "").strip()
-            key = os.getenv("LLM_API_KEY", "").strip()
+            timeout = float(values["timeout"] or 30)
+        except (TypeError, ValueError):
+            timeout = 30.0
+        key = str(values["api_key"] or "")
+        configured_sources = {sources["base_url"], sources["model"], sources["api_key"]}
+        if configured_sources == {"environment"}:
+            source = "environment"
+        elif "environment" in configured_sources and (
+            "database" in configured_sources or "unset" in configured_sources
+        ):
+            source = "mixed"
+        elif "database" in configured_sources:
+            source = "database"
+        else:
+            source = "unset"
         return {
-            "base_url": base_url,
-            "model": model,
+            "base_url": str(values["base_url"] or ""),
+            "model": str(values["model"] or ""),
             "key_masked": mask_key(key),
             "has_key": bool(key),
-            "updated_at": updated,
+            "timeout": timeout,
+            "updated_at": self._row()[3],
             "source": source,
+            "sources": sources,
+            "env_fields": list(ENV_FIELDS.values()),
+            "saved": {
+                "base_url": saved["base_url"],
+                "model": saved["model"],
+                "key_masked": mask_key(saved["api_key"]),
+                "has_key": bool(saved["api_key"]),
+            },
         }
 
 
@@ -131,40 +190,38 @@ def settings_view() -> dict[str, Any]:
     return SettingsStore().view()
 
 
-def _overlay_env(view: dict[str, Any]) -> dict[str, str | None]:
-    sealed = SettingsStore()._row()[2]
-    saved: dict[str, str | None] = {}
-    for name, value in (
-        ("LLM_BASE_URL", view["base_url"]),
-        ("LLM_MODEL", view["model"]),
-        ("LLM_API_KEY", unseal(sealed) if sealed else ""),
-    ):
-        if value:
-            saved[name] = os.environ.get(name)
-            os.environ[name] = value
-    return saved
+def effective_config() -> ModelConfig:
+    """Resolve live values on every call; environment non-empty fields win."""
+    resolved = SettingsStore().resolved()
+    values = resolved["values"]
+    base_url = str(values.get("base_url") or "").strip().rstrip("/")
+    model = str(values.get("model") or "").strip()
+    if not base_url or not model:
+        raise ModelNotConfigured("LLM_BASE_URL 与 LLM_MODEL 必须配置；未配置时不会生成正式结果")
+    try:
+        timeout = float(values.get("timeout") or 30)
+    except (TypeError, ValueError):
+        timeout = 30.0
+    if timeout <= 0:
+        timeout = 30.0
+    return ModelConfig(
+        base_url=base_url,
+        model=model,
+        api_key=str(values.get("api_key") or ""),
+        timeout=timeout,
+    )
 
 
 def probe_saved() -> dict[str, Any]:
-    view = settings_view()
-    if not view["base_url"]:
+    config = effective_config()
+    if not config.base_url:
         raise ModelNotConfigured("尚未保存模型地址")
-    previous = _overlay_env(view)
-    try:
-        result = probe_model()
-    finally:
-        for name, value in previous.items():
-            if value is None:
-                os.environ.pop(name, None)
-            else:
-                os.environ[name] = value
+    result = probe_model(config=config)
     if result.get("status") == "failed":
         raise ModelError(str(result.get("detail", "probe failed")))
     return result
 
 
 def apply_env() -> None:
-    try:
-        _overlay_env(settings_view())
-    except (sqlite3.Error, OSError):
-        return
+    """Compatibility shim: configuration is resolved live, never injected globally."""
+    return None
